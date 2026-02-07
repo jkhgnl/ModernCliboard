@@ -1,36 +1,40 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- `CMakeLists.txt` defines the Qt 6.8 CMake build and QML module registration.
-- `main.cpp` contains the application entry point and loads the QML module.
-- `Main.qml` is the root QML UI file for the `Cliboard` module.
-- `build/` is a generated build directory; do not edit or commit artifacts here.
-- `.qtcreator/` stores Qt Creator project metadata.
+- `src/` contains the C++ core (clipboard capture, history storage/filtering, settings, tray, hotkey).
+- `qml/` contains the Qt Quick UI, with reusable pieces under `qml/components/`.
+- `assets/icons/` stores SVG icons used by the UI.
+- `translations/` holds `.ts` files; compiled `.qm` files are produced at build time.
+- `build/` is the default out-of-tree build directory (not committed).
 
 ## Build, Test, and Development Commands
-From the repo root:
-- Configure: `cmake -S . -B build`
-  - Generates build files in `build/`.
-- Build: `cmake --build build`
-  - Compiles the `appCliboard` executable.
-- Run (Windows): `build\appCliboard.exe`
-  - Launches the Qt Quick application.
-
-If you are using Qt Creator, open the folder and build/run via the IDE using the same CMake configuration.
+Windows build (Qt 6 required):
+```powershell
+cmake -S . -B build
+cmake --build build
+build\appCliboard.exe
+```
+- The first command configures the project and generates build files in `build/`.
+- The second compiles the app.
+- The final line runs the executable from the build output directory.
 
 ## Coding Style & Naming Conventions
-- C++ uses 4-space indentation; keep brace style consistent with `main.cpp`.
-- QML uses 4-space indentation; use `PascalCase` for QML types (e.g., `Window`) and `lowerCamelCase` for properties and IDs.
-- Prefer descriptive filenames and keep the QML module name in `CMakeLists.txt` in sync with QML imports (`Cliboard`).
-- No formatter is configured yet; avoid large formatting-only diffs.
+- Indentation is 4 spaces in both C++ and QML; keep braces on the same line.
+- C++ types use `PascalCase` (e.g., `SettingsManager`), methods use `camelCase`.
+- Private members use the `m_` prefix (e.g., `m_historyLimit`).
+- QML `id` values use `camelCase`; components are `PascalCase` (e.g., `SettingsWindow`).
+- Keep UI text translatable via `qsTr(...)`.
 
 ## Testing Guidelines
-- No automated tests are present. If you add tests, document the framework and the run command here, and keep test files colocated with the feature or in a `tests/` directory.
+- There is no automated test suite in this repository yet.
+- If you add tests, document the framework and include a simple run command in this file.
+- Prefer naming tests after the feature they cover (e.g., `HistoryStore` behavior).
 
 ## Commit & Pull Request Guidelines
-- This repository does not currently include Git history. Use concise, imperative commit messages (e.g., `Add settings view`).
-- For PRs, include a short description, the motivation, and screenshots or GIFs for UI changes.
+- The Git history currently contains only an “Initial commit,” so no established convention exists.
+- Use short, imperative commit messages (e.g., “Add tray toggle”).
+- PRs should include: a concise description, steps to test, and screenshots for UI changes.
 
-## Security & Configuration Tips
-- Keep build outputs out of version control.
-- If you introduce secrets (API keys, tokens), store them outside the repo and document the configuration steps.
+## Security & Configuration Notes
+- Enabling auto-start writes to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- Hotkeys are disabled by default and require a valid sequence (e.g., `Ctrl+Shift+V`).
